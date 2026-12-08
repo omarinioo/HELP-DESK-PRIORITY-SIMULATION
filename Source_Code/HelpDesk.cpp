@@ -159,56 +159,52 @@ cout << "Agent not found." << endl;
 
  // Owner: Omar Mohamed
  
-int HelpDesk::createRequest(string customerName, string issueType,
-                             string description, int priority) {
-    int id = getNextRequestId();
-    string timestamp = getCurrentTimestamp();
-
-    requestQueue.enqueue(id, customerName, issueType, description, priority, timestamp);
-    requestTree.insert(id, customerName, issueType, "", "Waiting", timestamp);
-
-    totalRequests++;
-    return id;
-    
-}
-
-
- //Owner: Omar Mohamed
- 
 bool HelpDesk::escalateRequest(int requestId, string agentName, string reason) {
-      BSTNode* found = requestTree.search(requestId);
+
+    if (requestId <= 0 || agentName.empty() || reason.empty()) {
+        return false;
+    }
+
+    BSTNode* found = requestTree.search(requestId);
     if (found == nullptr) {
         return false;
     }
 
+    // BUG-03: do not escalate twice, and do not escalate a resolved request
+    if (found->data.status == "Escalated" || found->data.status == "Resolved") {
+        return false;
+    }
+
     string timestamp = getCurrentTimestamp();
+
+  
+    if (!escalationStack.push(requestId, agentName, reason, timestamp, 3)) {
+        return false;
+    }
+
+   
     requestTree.updateStatus(requestId, "Escalated");
-    escalationStack.push(requestId, agentName, reason, timestamp, 3);
     escalatedRequests++;
 
     return true;
 }
 
-
- // Owner: Omar Mohamed
- 
+// Owner: Omar Mohamed
 void HelpDesk::viewEscalations() {
-      if (escalationStack.isEmpty()) {
+    if (escalationStack.isEmpty()) {
         cout << "No escalated requests." << endl;
     } else {
         escalationStack.display();
     }
 }
 
-
- // Owner: Omar Mohamed
- 
-void HelpDesk::viewPendingRequests(){
-    cout<<"\n=====================================" << endl;
-    cout<<"        PENDING REQUESTS" << endl;
-    cout <<"=====================================" << endl;
-    if (requestQueue.isEmpty()){
-        cout <<"No pending requests." << endl;
+// Owner: Omar Mohamed
+void HelpDesk::viewPendingRequests() {
+    cout << "\n=====================================" << endl;
+    cout << "         PENDING REQUESTS" << endl;
+    cout << "=====================================" << endl;
+    if (requestQueue.isEmpty()) {
+        cout << "No pending requests." << endl;
     } else {
         requestQueue.display();
         cout << "\n Total pending requests: " << requestQueue.size() << endl;
