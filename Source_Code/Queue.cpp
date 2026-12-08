@@ -4,53 +4,79 @@
 
 //Owner: Omar Mohamed
 Queue::Queue() {
-frontIndex = 0;
-rearIndex = -1;
-count = 0;
+    frontIndex = 0;
+    rearIndex = -1;
+    count = 0;
 }
 
-//Owner: Omar Mohamed
-bool Queue::enqueue(int requestId, string customerName, string issueType,
-string description, int priority, string timestamp) {
-if (count == MAX_SIZE) {
-return false;
+// Owner: Omar Mohamed
+bool Queue::enqueue(int requestId, string customerName, string issueType, string description, int priority, string timestamp) {
+    if (count == MAX_SIZE) {
+        return false;
+    }
+   
+    if (requestId <= 0 || customerName.empty() || issueType.empty() ||
+        priority < 1 || priority > 3) {
+        return false;
+    }
+    ServiceRequest req;
+    req.requestId = requestId;
+    req.customerName = customerName;
+    req.issueType = issueType;
+    req.description = description;
+    req.priority = priority;
+    req.timestamp = timestamp;
+    req.status = "Waiting";
+
+    rearIndex = (rearIndex + 1) % MAX_SIZE;   
+    data[rearIndex] = req;
+    count++;
+    return true;
 }
 
-ServiceRequest req;
-req.requestId = requestId;
-req.customerName = customerName;
-req.issueType = issueType;
-req.description = description;
-req.priority = priority;
-req.timestamp = timestamp;
-req.status = "Waiting";
-    
-rearIndex++;
-data[rearIndex] = req;
-count++;
-return true;
 
+ServiceRequest Queue::dequeue() {
+    ServiceRequest empty;
+    empty.requestId = -1;
+    empty.customerName = "";
+    empty.issueType = "";
+    empty.description = "";
+    empty.priority = 0;
+    empty.timestamp = "";
+    empty.status = "";
+    if (isEmpty()) {
+        return empty;
+    }
+    ServiceRequest removed = data[frontIndex];
+    frontIndex = (frontIndex + 1) % MAX_SIZE; 
+    count--;
+    return removed;
 }
 
-//Owner: Omar Mohamed
+// Owner: Omar Mohamed
 ServiceRequest Queue::front() {
-ServiceRequest empty;
-empty.requestId = -1;
-if (isEmpty()) {
-return empty;
-}
-return data[frontIndex];
+    ServiceRequest empty;
+    empty.requestId = -1;
+    empty.customerName = "";         // BUG-07
+    empty.issueType = "";
+    empty.description = "";
+    empty.priority = 0;
+    empty.timestamp = "";
+    empty.status = "";
+    if (isEmpty()) {
+        return empty;
+    }
+    return data[frontIndex];
 }
 
-//Owner: Omar Mohamed
-
+// Owner: Omar Mohamed
 bool Queue::isEmpty() {
-return count == 0;
+    return count == 0;
 }
 
-//Owner: Omar Mohamed
+// Owner: Omar Mohamed
 int Queue::size() {
-return count;
+    return count;
 }
 
 
