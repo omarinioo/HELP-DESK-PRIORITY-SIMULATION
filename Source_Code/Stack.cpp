@@ -5,85 +5,64 @@
 //Owner: Omar Mohamed
 
 Stack::Stack() {
-
-top = -1;
-
+    top = -1;
 }
 
-//Owner: Omar Mohamed
-
+// Owner: Omar Mohamed
 bool Stack::push(int requestId, string agentName, string reason, string timestamp, int priorityLevel) {
-
-if (isFull()) {
-
-return false;
-
+    if (isFull()) {
+        return false;
+    }
+   
+    if (requestId <= 0 || agentName.empty() || reason.empty() ||
+        priorityLevel < 1 || priorityLevel > 3) {
+        return false;
+    }
+    top++;
+    Escalation newEscalation;
+    newEscalation.requestId = requestId;
+    newEscalation.agentName = agentName;
+    newEscalation.reason = reason;
+    newEscalation.timestamp = timestamp;
+    newEscalation.priorityLevel = priorityLevel;
+    data[top] = newEscalation;
+    return true;
 }
 
-top++;
-
-Escalation newEscalation;
-
-newEscalation.requestId = requestId;
-
-newEscalation.agentName = agentName;
-
-newEscalation.reason = reason;
-
-newEscalation.timestamp = timestamp;
-
-newEscalation.priorityLevel = priorityLevel;
-
-data[top] = newEscalation;
-
-return true;
-
-}
-
-//Owner: Omar Mohamed
+// Owner: Omar Mohamed
 Escalation Stack::pop() {
-
-Escalation empty;
-
-empty.requestId = -1;
-
-if (isEmpty()) {
-
-cout << "Stack is empty! Cannot pop escalation." << endl;
-
-return empty;
-
-}
-Escalation poppedEscalation = data[top];
-top--;
-return poppedEscalation;
-
+    Escalation empty;
+    empty.requestId = -1;
+    empty.agentName = "";         
+    empty.reason = "";
+    empty.timestamp = "";
+    empty.priorityLevel = 0;
+    if (isEmpty()) {
+      
+        return empty;
+    }
+    Escalation poppedEscalation = data[top];
+    top--;
+    return poppedEscalation;
 }
 
-//Owner: Omar Mohamed
+// Owner: Omar Mohamed
 Escalation Stack::peek() {
-
-Escalation empty;
-
-empty.requestId = -1;
-
-if (isEmpty()) {
-
-return empty;
+    Escalation empty;
+    empty.requestId = -1;
+    empty.agentName = "";          
+    empty.reason = "";
+    empty.timestamp = "";
+    empty.priorityLevel = 0;
+    if (isEmpty()) {
+        return empty;
+    }
+    return data[top];
 }
-return data[top];
-}
 
-//Owner: Omar Mohamed
+// Owner: Omar Mohamed
 bool Stack::isEmpty() {
-
-if (top == -1) {
-
-return true;
-
-} else {
-return false;
-}
+    return top == -1;             
 }
 
 
